@@ -1,0 +1,64 @@
+name: Deploy MergeClip to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Set static base
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          node --input-type=module -e 'import {appendFileSync} from "node:fs";const u=new URL(process.env.PAGES_URL);u.pathname=u.pathname.replace(/\/+$/, "")+"/";appendFileSync(process.env.GITHUB_ENV,`VITE_BASE_PATH=${u.pathname}\n`);'
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run test:template
+      - uses: actions/cache@v4
+        with:
+          path: apps/web/public/vision-assets
+          key: mergeclip-lite0-face-${{ hashFiles('apps/web/src/vision/model-registry.mjs', 'apps/web/scripts/vision-asset-plan.mjs', 'apps/web/scripts/vision-assets.mjs') }}
+      - run: bun run models
+      - run: bun run build
+      - name: Verify deploy assets
+        run: |
+          test -s apps/web/dist/index.html
+          test -s apps/web/dist/sw.js
+          test -s apps/web/dist/vision-assets/efficientdet-int8.tflite
+          test -s apps/web/dist/vision-assets/vision_bundle.mjs
+          test -s apps/web/dist/vision-assets/blaze_face_short_range.tflite
+          touch apps/web/dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
