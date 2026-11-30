@@ -1,0 +1,19 @@
+{
+  "name": "youtv",
+  "private": true,
+  "version": "0.6.0",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "build": "bun run check && bun run --cwd apps/web build:static",
+    "check": "bun run --cwd packages/shared check && bun run --cwd apps/web check",
+    "test": "node --experimental-strip-types --test apps/web/src/mergeclip/*.test.mts",
+    "test:template": "bun run --cwd apps/web template:test",
+    "models": "bun run --cwd apps/web mergeclip:models",
+    "preview": "bun run --cwd apps/web preview"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

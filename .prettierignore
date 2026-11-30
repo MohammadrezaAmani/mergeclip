@@ -1,0 +1,20 @@
+# Generated dependencies, assets and build output
+**/node_modules/
+**/dist/
+**/dist-desktop/
+**/target/
+**/gen/
+**/.desktop-public/
+**/.pages-public/
+apps/web/public/vision-assets/
+bun.lock
+*.bundle
+
+# Preserve historical documentation and generated Worker bundles
+archive/youtv/web/public/
+docs/
+CHANGELOG.md
+apps/worker/dashboard-worker.mjs
+
+# Generated design hook cache
+.impeccable/
