@@ -80,5 +80,18 @@ export const presets: {en:string;fa:string;steps:{kind:EffectKind;params?:Record
  {en:'Fisheye look',fa:'حالت چشم‌ماهی',steps:[{kind:'lens',params:{distortion:.55,scale:1.15}},{kind:'vignette',amount:.65}]},
  {en:'Speed zoom',fa:'زوم سرعتی',steps:[{kind:'zoom',params:{distance:.2}},{kind:'chromatic',amount:.6}]},
  {en:'Pop art',fa:'پاپ آرت',steps:[{kind:'grade',params:{saturation:2,contrast:1.2}},{kind:'poster',params:{levels:4}}]},
+ {en:'Soft portrait',fa:'پرتره نرم',steps:[{kind:'grade',params:{contrast:.9,temperature:.1,saturation:.92}},{kind:'glow',amount:.15}]},
+ {en:'Ocean blue',fa:'آبی اقیانوس',steps:[{kind:'grade',params:{temperature:-.3,saturation:1.2}},{kind:'tint',from:'#10284c',to:'#c1efff',amount:.25}]},
+ {en:'Desert dust',fa:'غبار کویر',steps:[{kind:'grade',params:{temperature:.34,saturation:.75,blacks:.07}},{kind:'grain',amount:.18}]},
+ {en:'Silver screen',fa:'پرده نقره‌ای',steps:[{kind:'grade',params:{saturation:0,contrast:1.28,highlights:.12}},{kind:'grain',amount:.2}]},
+ {en:'Forest emerald',fa:'جنگل زمردی',steps:[{kind:'grade',params:{green:1.1,saturation:1.15,contrast:1.07}},{kind:'tint',from:'#102e28',to:'#e0f5ca',amount:.2}]},
+ {en:'Rose gold',fa:'رزگلد',steps:[{kind:'grade',params:{temperature:.12,tint:.24,contrast:.94}},{kind:'tint',from:'#593c56',to:'#ffdaa8',amount:.3}]},
+ {en:'High-key studio',fa:'استودیوی روشن',steps:[{kind:'grade',params:{exposure:.45,shadows:.3,contrast:.85,saturation:.9}}]},
+ {en:'Low-key drama',fa:'درام کم‌نور',steps:[{kind:'grade',params:{exposure:-.35,contrast:1.35,shadows:-.2}},{kind:'vignette',amount:.4}]},
+ {en:'Copper cyan',fa:'مسی و فیروزه‌ای',steps:[{kind:'tint',from:'#16444d',to:'#e4a77b',amount:.55},{kind:'grade',params:{contrast:1.12}}]},
+ {en:'Newsprint',fa:'چاپ روزنامه',steps:[{kind:'grade',params:{saturation:0,contrast:1.18}},{kind:'halftone',amount:.55}]},
+ {en:'Candy colors',fa:'رنگ‌های آبنباتی',steps:[{kind:'grade',params:{saturation:1.65,blacks:.08,contrast:.88}},{kind:'poster',params:{levels:12},amount:.35}]},
+ {en:'Ink wash',fa:'مرکب و آب',steps:[{kind:'grade',params:{saturation:0,contrast:1.1}},{kind:'edges',amount:.65}]},
+
 ];
 export function presetEffects(preset:typeof presets[number]){return preset.steps.map(s=>{const base=createEffect(s.kind);return normalizeEffect({...base,...s,params:{...base.params,...s.params}});});}

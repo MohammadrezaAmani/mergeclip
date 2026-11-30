@@ -1,6 +1,20 @@
 // Explicit editor terminology supplements the existing application language packs.
 // Missing entries use the app's translated equivalent where available, then English.
 export const editorLocales:Record<string,readonly string[]> = {
+ 'Subtitles':['الترجمة النصية','Altyazılar','Субтитры','Untertitel','Sous-titres','Subtítulos'],
+ 'Add subtitle':['إضافة ترجمة','Altyazı ekle','Добавить субтитры','Untertitel hinzufügen','Ajouter un sous-titre','Añadir subtítulo'],
+ 'Subtitle text':['نص الترجمة','Altyazı metni','Текст субтитров','Untertiteltext','Texte du sous-titre','Texto del subtítulo'],
+ 'Compression mode':['وضع الضغط','Sıkıştırma modu','Режим сжатия','Kompressionsmodus','Mode de compression','Modo de compresión'],
+ 'Quality priority':['أولوية الجودة','Kalite önceliği','Приоритет качества','Qualitätspriorität','Priorité à la qualité','Prioridad de calidad'],
+ 'Custom bitrate':['معدل بت مخصص','Özel bit hızı','Пользовательский битрейт','Benutzerdefinierte Bitrate','Débit personnalisé','Tasa de bits personalizada'],
+ 'Target file size':['حجم الملف المستهدف','Hedef dosya boyutu','Целевой размер файла','Zieldateigröße','Taille de fichier cible','Tamaño objetivo del archivo'],
+ 'Video codec':['ترميز الفيديو','Video kodeği','Видеокодек','Videocodec','Codec vidéo','Códec de vídeo'],
+ 'Quality level':['مستوى الجودة','Kalite düzeyi','Уровень качества','Qualitätsstufe','Niveau de qualité','Nivel de calidad'],
+ 'Remove audio':['إزالة الصوت','Sesi kaldır','Удалить звук','Audio entfernen','Supprimer le son','Eliminar audio'],
+ 'Direct copy original':['نسخ الملف الأصلي مباشرة','Orijinali doğrudan kopyala','Прямое копирование оригинала','Original direkt kopieren','Copier directement l’original','Copiar original directamente'],
+ 'Exact speed (×)':['السرعة الدقيقة','Tam hız','Точная скорость','Exakte Geschwindigkeit','Vitesse exacte','Velocidad exacta'],
+ 'Output duration (s)':['مدة الإخراج','Çıktı süresi','Длительность вывода','Ausgabedauer','Durée de sortie','Duración de salida'],
+
  'Video studio':['استوديو الفيديو','Video stüdyosu','Видеостудия','Videostudio','Studio vidéo','Estudio de vídeo'],
  'Import videos':['استيراد الفيديو','Videoları içe aktar','Импорт видео','Videos importieren','Importer des vidéos','Importar vídeos'],
  'Media library':['مكتبة الوسائط','Medya kitaplığı','Медиатека','Medienbibliothek','Bibliothèque multimédia','Biblioteca multimedia'],

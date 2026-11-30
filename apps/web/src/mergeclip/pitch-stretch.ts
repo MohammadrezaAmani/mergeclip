@@ -1,0 +1,10 @@
+// WSOLA: 40 ms grains, 20 ms overlap, +/- 10 ms correlation search.
+// Fetch is forward streaming with a small overlapping source window.
+export type PCMProvider=(start:number,frames:number)=>Promise<Float32Array>;
+export class PitchStretch{
+ private tail?:Float32Array;private produced=0;private pending=new Float32Array(0);private pendingOffset=0;
+ readonly hop:number;readonly search:number;private readonly speed:number;private readonly fetch:PCMProvider;
+ constructor(rate:number,speed:number,fetch:PCMProvider){this.speed=speed;this.fetch=fetch;if(!Number.isFinite(rate)||rate<=0||!Number.isFinite(speed)||speed<.25||speed>4)throw Error('Invalid pitch stretch');this.hop=Math.round(rate*.02);this.search=Math.round(rate*.01);}
+ private async grain(){const h=this.hop,expected=Math.round(this.produced*this.speed),left=Math.max(0,expected-this.search),right=expected+this.search,source=await this.fetch(left,right-left+2*h);if(source.length!==(right-left+2*h)*2)throw Error('Incomplete PCM window');let at=expected-left;const nominal=at;if(this.tail){let best=-Infinity;for(let candidate=0;candidate<=right-left;candidate+=8){let cross=0,a=1e-10,b=1e-10;for(let i=0;i<h;i+=8){const x=(this.tail[i*2]!+this.tail[i*2+1]!)*.5,y=(source[(candidate+i)*2]!+source[(candidate+i)*2+1]!)*.5;cross+=x*y;a+=x*x;b+=y*y;}const score=cross/Math.sqrt(a*b)-Math.abs(candidate-nominal)/Math.max(1,this.search)*.015;if(score>best){best=score;at=candidate;}}}const out=new Float32Array(h*2);for(let i=0;i<h;i++){const f=this.tail?(.5-.5*Math.cos(Math.PI*i/h)):1;for(let ch=0;ch<2;ch++)out[i*2+ch]=(this.tail?.[i*2+ch]??0)*(1-f)+source[(at+i)*2+ch]!*f;}this.tail=source.slice((at+h)*2,(at+2*h)*2);this.produced+=h;this.pending=out;this.pendingOffset=0;}
+ async read(frames:number){if(!Number.isInteger(frames)||frames<0)throw Error('Invalid audio request');const out=new Float32Array(frames*2);let n=0;while(n<out.length){if(this.pendingOffset>=this.pending.length)await this.grain();const count=Math.min(out.length-n,this.pending.length-this.pendingOffset);out.set(this.pending.subarray(this.pendingOffset,this.pendingOffset+count),n);this.pendingOffset+=count;n+=count;}return out;}
+}

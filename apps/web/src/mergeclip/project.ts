@@ -1,9 +1,9 @@
 import {normalizeEffect,type Effect} from './effect-model.ts';
 export type Point = { time: number; x: number; y: number };
-export type TextLayer = { id: string; text: string; x: number; y: number; size: number; color: string; background: boolean; start: number; end: number; track: Point[]; fontId?: string; fontWeight?: number; italic?: boolean; trackMode?: 'manual' | 'ai' };
+export type TextLayer = { id: string; text: string; x: number; y: number; size: number; color: string; background: boolean; start: number; end: number; track: Point[]; fontId?: string; fontWeight?: number; italic?: boolean; space?: 'frame' | 'source'; style?: Partial<import('./title-layout.ts').TitleStyle>; trackMode?: 'manual' | 'ai' };
 export type Asset = { kind?: "video" | "audio" | "image" | "animated"; frameDurations?: number[]; id: string; file: File; duration: number; width: number; height: number; origin: number; audio: boolean };
 export type Clip = { id: string; trackRoot?: string; effects?: Effect[]; asset: string; start: number; end: number; speed: number; volume: number; crop: { x: number; y: number; w: number; h: number }; rotation: number; flip: boolean; transform?: {x:number;y:number;scale:number}; brightness: number; contrast: number; saturation: number; hue: number; grayscale: number; fade: number; texts: TextLayer[] };
-export type Project = { fonts?: import("./fonts.ts").ProjectFont[]; clips: Clip[]; layers?: import("./layers.ts").Layer[]; width: number; height: number; fps: number; format: 'mp4' | 'webm'; quality: number; };
+export type Project = { annotations?: import("./annotations.ts").Annotation[]; preservePitch?: boolean; motionInterpolation?: boolean; subtitles?: import("./subtitles.ts").SubtitleTrack; encoding?: import("./encoding.ts").EncodeSettings; fonts?: import("./fonts.ts").ProjectFont[]; clips: Clip[]; layers?: import("./layers.ts").Layer[]; width: number; height: number; fps: number; format: 'mp4' | 'webm'; quality: number; };
 export const initialProject: Project = { clips: [], width: 1280, height: 720, fps: 30, format: 'mp4', quality: 6 };
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
 export const duration = (c: Clip) => (c.end - c.start) / c.speed;

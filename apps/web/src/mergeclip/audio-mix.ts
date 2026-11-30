@@ -1,3 +1,4 @@
+import {PitchStretch} from './pitch-stretch';
 import {Input,BlobSource,ALL_FORMATS,AudioSampleSink,AudioSample,AudioSampleSource} from 'mediabunny';
 import {audioSpans,gainAt} from './layers';
 import type {Asset,Project} from './project';
@@ -16,6 +17,14 @@ class Reader {
  }
  async close(){this.sample?.close();this.sample=undefined;try{await this.iterator?.return?.();}finally{this.input.dispose();}}
 }
+// The source window retains only the overlapping grains and decoder chunks.
+class PitchReader{
+ private reader:Reader;private stretch:PitchStretch;private cache=new Float32Array(0);private cacheStart=0;private fetched=0;private inputFrames:number;
+ constructor(private span:Span){this.inputFrames=Math.round((span.end-span.start)*span.speed*RATE);this.reader=new Reader({...span,start:0,end:this.inputFrames/RATE,speed:1,volume:1,fadeIn:0,fadeOut:0,layer:undefined});this.stretch=new PitchStretch(RATE,span.speed,(start,frames)=>this.window(start,frames));}
+ private async window(start:number,frames:number){if(start<this.cacheStart)throw Error('Pitch source window moved backwards');const end=start+frames;if(start>this.fetched){this.cache=new Float32Array(0);this.cacheStart=this.fetched=start;}else if(start>this.cacheStart){this.cache=this.cache.slice((start-this.cacheStart)*2);this.cacheStart=start;}if(end>this.fetched){const extra=new Float32Array((end-this.fetched)*2);if(this.fetched<this.inputFrames)await this.reader.add(extra,this.fetched);const merged=new Float32Array(this.cache.length+extra.length);merged.set(this.cache);merged.set(extra,this.cache.length);this.cache=merged;this.fetched=end;}return this.cache.slice(0,frames*2);}
+ async add(buffer:Float32Array,first:number){const l=this.span,start=Math.max(first,Math.ceil(l.start*RATE)),end=Math.min(first+buffer.length/2,Math.ceil(l.end*RATE));if(end<=start)return;const data=await this.stretch.read(end-start);for(let i=start;i<end;i++){const elapsed=i/RATE-l.start,gain=l.volume*Math.min(1,l.fadeIn?elapsed/l.fadeIn:1,l.fadeOut?(l.end-i/RATE)/l.fadeOut:1),j=(i-first)*2,k=(i-start)*2;buffer[j]=buffer[j]!+data[k]!*gain;buffer[j+1]=buffer[j+1]!+data[k+1]!*gain;}}
+ async close(){await this.reader.close();}
+}
 export async function mixAudio(p:Project,assets:Asset[],out:AudioSampleSource,length:number){
- const spans=audioSpans(p,assets),active=new Map<Span,Reader>();try{for(let first=0;first<Math.round(length*RATE);first+=4096){const n=Math.min(4096,Math.round(length*RATE)-first),buffer=new Float32Array(n*2);for(const [s,r] of active)if(s.end<=first/RATE){active.delete(s);await r.close();}for(const s of spans){if(s.start>=(first+n)/RATE||s.end<=first/RATE)continue;let reader=active.get(s);if(!reader){reader=new Reader(s);active.set(s,reader);}await reader.add(buffer,first);}for(let j=0;j<buffer.length;j++)buffer[j]=Math.max(-1,Math.min(1,buffer[j]!));const sample=new AudioSample({data:buffer,format:'f32',numberOfChannels:2,sampleRate:RATE,timestamp:first/RATE});try{await out.add(sample);}finally{sample.close();}}}finally{await Promise.all([...active.values()].map(r=>r.close()));}
+ const spans=audioSpans(p,assets),active=new Map<Span,Reader|PitchReader>();try{for(let first=0;first<Math.round(length*RATE);first+=4096){const n=Math.min(4096,Math.round(length*RATE)-first),buffer=new Float32Array(n*2);for(const [s,r] of active)if(s.end<=first/RATE){active.delete(s);await r.close();}for(const s of spans){if(s.start>=(first+n)/RATE||s.end<=first/RATE)continue;let reader=active.get(s);if(!reader){reader=p.preservePitch&&s.speed!==1&&!s.loop?new PitchReader(s):new Reader(s);active.set(s,reader);}await reader.add(buffer,first);}for(let j=0;j<buffer.length;j++)buffer[j]=Math.max(-1,Math.min(1,buffer[j]!));const sample=new AudioSample({data:buffer,format:'f32',numberOfChannels:2,sampleRate:RATE,timestamp:first/RATE});try{await out.add(sample);}finally{sample.close();}}}finally{await Promise.all([...active.values()].map(r=>r.close()));}
 }
