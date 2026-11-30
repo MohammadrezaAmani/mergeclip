@@ -1,0 +1,8 @@
+import type { Asset, Project } from './project';
+export type Saved = { project: Project; assets: Asset[] };
+async function database(){return await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('mergeclip-projects',1);req.onupgradeneeded=()=>req.result.createObjectStore('workspace');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+let persistedAssets:Asset[]|undefined;
+export async function loadProject():Promise<Saved|undefined>{const db=await database();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('workspace'),store=tx.objectStore('workspace'),p=store.get('project'),a=store.get('assets'),legacy=store.get('current');tx.oncomplete=()=>{if(p.result&&a.result){persistedAssets=a.result;resolve({project:p.result,assets:a.result});}else resolve(legacy.result);};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
+// Serialize writes, and do not clone the entire media library on each slider edit.
+let queue:Promise<void>=Promise.resolve();
+export function saveProject(value:Saved){const write=queue.then(async()=>{const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('workspace','readwrite'),store=tx.objectStore('workspace');store.put(value.project,'project');if(persistedAssets!==value.assets)store.put(value.assets,'assets');store.delete('current');tx.oncomplete=()=>{persistedAssets=value.assets;resolve();};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}});queue=write.catch(()=>{});return write;}
